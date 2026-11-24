@@ -4,24 +4,22 @@ Support: Claude AI
 Date Created: 10/16/2026
 
 What this does
-    Single stage cycle AND CO2 cascade, both cases on ONE plot (no condensing limit and
-    condensing >= 21 C). Two figures:
+    Single stage cycle AND CO2 cascade, no condensing limit (floating head).
+    Figures:
         1. optimal COP versus ambient temperature
         2. compressor pressure ratio versus ambient temperature
     R134a is the curve. R515B and R1234yf are points. No titles.
-    The Carnot COP is the grey line in the COP figure.
-
-    Line / marker style tells the case:
-        no limit      solid line, filled points
-        21 C limit    dashed line, open points
+    The Carnot COP is the light grey dashed line in the COP figure.
+    The 21 C condensing-limit case was removed (10/16): Copeland says that limit is
+    for the oil side, not a refrigerant limit. Add "21C" back to CASES to bring it back
+    (the sweep files must exist, and the legend/limit marker code is gone).
 
 Inputs (R1234yf folder, written by run_single_stage_sweep.py)
     sweep_single_<fluid>_nolimit.csv
-    sweep_single_<fluid>_21C.csv
     columns used: ambient_C, cop_full, cop_carnot, ratio
 
 Inputs for the cascade (this folder, written by the cascade sweeps)
-    sweep_cascade_<fluid>_nolimit.csv, sweep_cascade_<fluid>_21C.csv
+    sweep_cascade_<fluid>_nolimit.csv
     columns used: ambient_C, cop_full, cop_carnot, hot_ratio, cold_ratio
     (the R515B files call the ratios hot_comp_ratioP and cold_comp_ratioP)
     The cascade pressure ratio plotted is the HIGHER of the two compressors.
@@ -31,8 +29,7 @@ Outputs (png and pdf each, in the current folder)
     single_stage_pressure_ratio_vs_ambient
     cascade_cop_vs_ambient
     cascade_pressure_ratio_vs_ambient
-    cop_bars_no_condensing_limit
-    cop_bars_condensing_limit
+    cop_bars
 
 Bar figures
     Grouped bars of COP at selected ambient temperatures, single stage next to
@@ -60,40 +57,42 @@ from matplotlib.patches import Patch
 DATA_DIR = os.path.join("..", "R1234yf")   # folder with the sweep_single csv files
 DATA_DIR_CASCADE = "."                      # folder with the sweep_cascade csv files
 
-CASES = ["nolimit", "21C"]
+CASES = ["nolimit"]
 FLUIDS = ["R134a", "R515B", "R1234yf"]
 
-# colors (no orange, no green): black, blue, purple, grey
-COLORS = {"R134a": "black", "R515B": "#0072B2", "R1234yf": "#AA3377"}
+# colors: black, orange (Okabe-Ito; blue looked like black on projectors), purple; Carnot is light grey dashed
+COLORS = {"R134a": "black", "R515B": "#E69F00", "R1234yf": "#AA3377"}
 # names shown on the figures
 FLUID_LABEL = {"R134a": "R-134a", "R515B": "R-515B", "R1234yf": "R-1234yf"}
-CO2_LABEL = "R-744"          # CO2 in the cascade
+CO2_LABEL = r"R-744 (CO$_2$)"   # CO2 in the cascade
 
-COLOR_CARNOT = "0.30"          # darker than before so it is easy to see
+COLOR_CARNOT = "0.55"          # light grey, dashed, so it cannot be mistaken for black R-134a
+CARNOT_STYLE = "--"
 
 # R134a is a curve; the other two are points
 MARKERS = {"R515B": "o", "R1234yf": "^"}
-MARKER_SIZE = {"R515B": 5.5, "R1234yf": 6.5}
+MARKER_SIZE = {"R515B": 11.0, "R1234yf": 6.5}
+MARKER_ALPHA = {"R515B": 0.7, "R1234yf": 1.0}   # see-through so overlapping points show
 
 # single-stage pressure ratio limit drawn on the pressure ratio figure
 # (literature: about 8 to 9 for a single-stage reciprocating compressor)
 SINGLE_STAGE_RATIO_LIMIT = 8.0
 COLOR_RATIO_LIMIT = "red"
 
-LIMIT_AMBIENT_C = 12.0   # below this ambient the 21 C limit holds condensing fixed
-
 # extra empty room at the top of the y axis, so the legend does not sit on the data
 # (1.0 = none; the COP curve is high only on the left, so it needs none)
 HEADROOM_COP = 1.0
-HEADROOM_RATIO = 1.65
+HEADROOM_RATIO = 1.45
 
 # bar figures: which ambients to show, and room at the top for the legend
 AMBIENTS_BAR = [-30, -20, -10, 0, 10, 20, 30, 40, 50]
-HEADROOM_BAR = {"nolimit": 1.08, "21C": 1.7}
+HEADROOM_BAR = 1.08
 BAR_WIDTH = 0.12
 PAIR_GAP = 1.25   # spacing between fluid pairs, in units of the pair width
 
-plt.rcParams["font.size"] = 11
+plt.rcParams["font.size"] = 14          # tick labels
+plt.rcParams["axes.labelsize"] = 18     # axis labels
+LEGEND_FS = 13                          # legend text
 plt.rcParams["mathtext.fontset"] = "cm"
 plt.rcParams["font.family"] = "serif"
 plt.rcParams["font.serif"] = ["DejaVu Serif"]
@@ -121,6 +120,8 @@ for fluid in FLUIDS:
                                       "cold_comp_ratioP": "cold_ratio"})
         # one number per ambient: the higher of the two compressor ratios
         table["ratio"] = table[["hot_ratio", "cold_ratio"]].max(axis=1)
+        # COP of the hot loop alone (cascade heat exchanger duty / hot compressor work)
+        table["cop_hot"] = table["hot_Q_evap_kW"] / table["hot_W_comp_kW"]
         cascade_data[(fluid, case)] = table
 
 
@@ -135,19 +136,14 @@ def draw_figure(tables, y_column, y_label, out_name, with_carnot, headroom,
 
     for case in CASES:
 
-        # solid / filled for no limit, dashed / open for the 21 C limit
-        if case == "nolimit":
-            line_style = "-"
-            fill = True
-        else:
-            line_style = "--"
-            fill = False
+        line_style = "-"
+        fill = True
 
-        # Carnot (grey), same line style as the case
+        # Carnot: light grey dashed
         if with_carnot:
             table = tables[("R134a", case)]
-            ax.plot(table["ambient_C"], table["cop_carnot"], line_style,
-                    color=COLOR_CARNOT, linewidth=2.0)
+            ax.plot(table["ambient_C"], table["cop_carnot"], CARNOT_STYLE,
+                    color=COLOR_CARNOT, linewidth=2.2)
 
         for fluid in FLUIDS:
             table = tables[(fluid, case)]
@@ -163,10 +159,8 @@ def draw_figure(tables, y_column, y_label, out_name, with_carnot, headroom,
                     face = "none"
                 ax.plot(T, y, linestyle="none", marker=MARKERS[fluid],
                         markersize=MARKER_SIZE[fluid], markerfacecolor=face,
-                        markeredgecolor=COLORS[fluid], markeredgewidth=1.4)
-
-    # mark where the 21 C limit starts to act
-    ax.axvline(LIMIT_AMBIENT_C, color="0.6", linestyle=":", linewidth=1)
+                        markeredgecolor=COLORS[fluid], markeredgewidth=1.4,
+                        alpha=MARKER_ALPHA[fluid])
 
     # single-stage pressure ratio limit (pressure ratio figure only)
     if ratio_limit is not None:
@@ -182,34 +176,24 @@ def draw_figure(tables, y_column, y_label, out_name, with_carnot, headroom,
     # legend 1: which fluid
     fluid_handles = [
         Line2D([0], [0], color="black", linewidth=1.8, label=FLUID_LABEL["R134a"] + label_tail),
-        Line2D([0], [0], linestyle="none", marker="o", markersize=5.5,
-               color=COLORS["R515B"], label=FLUID_LABEL["R515B"] + label_tail),
+        Line2D([0], [0], linestyle="none", marker="o", markersize=MARKER_SIZE["R515B"],
+               color=COLORS["R515B"], alpha=MARKER_ALPHA["R515B"],
+               label=FLUID_LABEL["R515B"] + label_tail),
         Line2D([0], [0], linestyle="none", marker="^", markersize=6.5,
                color=COLORS["R1234yf"], label=FLUID_LABEL["R1234yf"] + label_tail),
     ]
     if with_carnot:
-        fluid_handles.append(Line2D([0], [0], color=COLOR_CARNOT, linewidth=2.0,
-                                    label="Carnot (ideal)"))
+        fluid_handles.append(Line2D([0], [0], color=COLOR_CARNOT, linewidth=2.2,
+                                    linestyle=CARNOT_STYLE, label="Carnot (ideal)"))
 
     if ratio_limit is not None:
         fluid_handles.append(Line2D([0], [0], color=COLOR_RATIO_LIMIT, linestyle="-.",
                                     linewidth=1.4,
                                     label=r"$\mathrm{PR} = " + str(int(ratio_limit)) + "$"))
 
-    # legend 2: which case
-    case_handles = [
-        Line2D([0], [0], color="0.3", linestyle="-", marker="o", markersize=5,
-               markerfacecolor="0.3", label="Solid, filled: no condensing limit"),
-        Line2D([0], [0], color="0.3", linestyle="--", marker="o", markersize=5,
-               markerfacecolor="none", label=r"Dashed, open: condensing $\geq 21\,^\circ$C"),
-        Line2D([0], [0], color="0.6", linestyle=":", linewidth=1.2,
-               label=r"Dotted: limit starts at 12$\,^\circ$C ambient"),
-    ]
-
     # one legend, top right, inside the plot
-    all_handles = fluid_handles + case_handles
-    ax.legend(handles=all_handles, loc="upper right",
-              fontsize=9, frameon=True, edgecolor="black")
+    ax.legend(handles=fluid_handles, loc="upper right",
+              fontsize=LEGEND_FS, frameon=True, edgecolor="black")
 
     # leave empty room at the top so the legend does not sit on the data
     y_low, y_high = ax.get_ylim()
@@ -238,7 +222,7 @@ cop_limits = draw_figure(data, "cop_full", r"$\mathrm{COP}$",
                          headroom=HEADROOM_COP)
 
 ratio_limits = draw_figure(data, "ratio",
-                           r"Pressure ratio $P_{\mathrm{high}}/P_{\mathrm{low}}$",
+                           r"Pressure ratio $\dfrac{P_{\mathrm{discharge}}}{P_{\mathrm{suction}}}$",
                            "single_stage_pressure_ratio_vs_ambient", with_carnot=False,
                            headroom=HEADROOM_RATIO, ratio_limit=SINGLE_STAGE_RATIO_LIMIT)
 
@@ -246,17 +230,68 @@ draw_figure(cascade_data, "cop_full", r"$\mathrm{COP}$",
             "cascade_cop_vs_ambient", with_carnot=True,
             headroom=HEADROOM_COP, y_limits=cop_limits, label_tail="/" + CO2_LABEL)
 
-draw_figure(cascade_data, "ratio", r"Highest compressor pressure ratio",
-            "cascade_pressure_ratio_vs_ambient", with_carnot=False,
-            headroom=HEADROOM_RATIO, ratio_limit=SINGLE_STAGE_RATIO_LIMIT,
-            y_limits=ratio_limits, label_tail="/" + CO2_LABEL)
+
+
+def draw_cascade_ratio_figure(out_name, y_limits):
+    """Cascade: hot-loop and R-744 loop compressor pressure ratios, shown separately."""
+
+    fig, ax = plt.subplots(figsize=(7, 5.2))
+
+    # solid line / filled points = hot loop; dashed line / open points = R-744 loop
+    for column, line_style, fill in [("hot_ratio", "-", True), ("cold_ratio", "--", False)]:
+        for fluid in FLUIDS:
+            table = cascade_data[(fluid, "nolimit")]
+            T = table["ambient_C"]
+            y = table[column]
+            if fluid == "R134a":
+                ax.plot(T, y, line_style, color=COLORS[fluid], linewidth=1.8)
+            else:
+                face = COLORS[fluid] if fill else "none"
+                ax.plot(T, y, linestyle="none", marker=MARKERS[fluid],
+                        markersize=MARKER_SIZE[fluid], markerfacecolor=face,
+                        markeredgecolor=COLORS[fluid], markeredgewidth=1.4,
+                        alpha=MARKER_ALPHA[fluid])
+
+    ax.axhline(SINGLE_STAGE_RATIO_LIMIT, color=COLOR_RATIO_LIMIT, linestyle="-.", linewidth=1.4)
+
+    ax.set_xlabel(r"$T_{\mathrm{amb}}\ (^\circ\mathrm{C})$")
+    ax.set_ylabel(r"Pressure ratio $\dfrac{P_{\mathrm{discharge}}}{P_{\mathrm{suction}}}$")
+    ax.grid(True, color="0.8", linewidth=0.6)
+
+    handles = [
+        Line2D([0], [0], color=COLORS["R134a"], linewidth=1.8, label=FLUID_LABEL["R134a"]),
+        Line2D([0], [0], linestyle="none", marker="o", markersize=MARKER_SIZE["R515B"],
+               color=COLORS["R515B"], alpha=MARKER_ALPHA["R515B"], label=FLUID_LABEL["R515B"]),
+        Line2D([0], [0], linestyle="none", marker="^", markersize=MARKER_SIZE["R1234yf"],
+               color=COLORS["R1234yf"], label=FLUID_LABEL["R1234yf"]),
+        Line2D([0], [0], color=COLOR_RATIO_LIMIT, linestyle="-.", linewidth=1.4,
+               label=r"$\mathrm{PR} = " + str(int(SINGLE_STAGE_RATIO_LIMIT)) + "$"),
+        Line2D([0], [0], color="0.3", linestyle="-", marker="o", markersize=5,
+               markerfacecolor="0.3", label="Solid, filled: hot loop"),
+        Line2D([0], [0], color="0.3", linestyle="--", marker="o", markersize=5,
+               markerfacecolor="none", label="Dashed, open: " + CO2_LABEL + " loop"),
+    ]
+    ax.legend(handles=handles, loc="upper right", fontsize=LEGEND_FS, frameon=True, edgecolor="black")
+
+    ax.set_ylim(y_limits)
+    fig.tight_layout()
+    fig.savefig(out_name + ".png", dpi=200, bbox_inches="tight")
+    fig.savefig(out_name + ".pdf", bbox_inches="tight")
+    plt.close(fig)
+    print("saved", out_name + ".png and .pdf")
+
+
+draw_cascade_ratio_figure("cascade_pressure_ratio_vs_ambient", ratio_limits)
 
 
 # =====================================================================
-# 5. BAR FIGURES: COP, single stage next to cascade, one figure per case
+# 5. BAR FIGURES: COP, single stage next to cascade (no condensing limit)
 # =====================================================================
 
-def draw_bar_figure(case, out_name):
+def draw_bar_figure(case, out_name, cascade_column="cop_full", cascade_label=None):
+    """cascade_column: cop_full (whole cascade) or cop_hot (hot loop only)."""
+    if cascade_label is None:
+        cascade_label = "Cascade with " + CO2_LABEL + " (hatched)"
 
     fig, ax = plt.subplots(figsize=(9, 5.2))
 
@@ -266,7 +301,7 @@ def draw_bar_figure(case, out_name):
         for i, fluid in enumerate(FLUIDS):
 
             single = data[(fluid, case)].set_index("ambient_C")["cop_full"][ambient]
-            cascade = cascade_data[(fluid, case)].set_index("ambient_C")["cop_full"][ambient]
+            cascade = cascade_data[(fluid, case)].set_index("ambient_C")[cascade_column][ambient]
 
             # centre of this fluid's pair, then the two bars either side of it
             pair_centre = group + (i - 1) * 2 * BAR_WIDTH * PAIR_GAP
@@ -297,13 +332,13 @@ def draw_bar_figure(case, out_name):
         Patch(facecolor=COLORS["R1234yf"], edgecolor=COLORS["R1234yf"], label=FLUID_LABEL["R1234yf"]),
         Patch(facecolor="0.4", edgecolor="0.4", label="Single stage (solid)"),
         Patch(facecolor="white", edgecolor="0.4", hatch="////",
-              label="Cascade with " + CO2_LABEL + " (hatched)"),
+              label=cascade_label),
     ]
-    ax.legend(handles=handles, loc="upper right", fontsize=9,
+    ax.legend(handles=handles, loc="upper right", fontsize=LEGEND_FS,
               frameon=True, edgecolor="black")
 
     y_low, y_high = ax.get_ylim()
-    ax.set_ylim(0, y_high * HEADROOM_BAR[case])
+    ax.set_ylim(0, y_high * HEADROOM_BAR)
 
     fig.tight_layout()
     fig.savefig(out_name + ".png", dpi=200, bbox_inches="tight")
@@ -312,5 +347,68 @@ def draw_bar_figure(case, out_name):
     print("saved", out_name + ".png and .pdf")
 
 
-draw_bar_figure("nolimit", "cop_bars_no_condensing_limit")
-draw_bar_figure("21C", "cop_bars_condensing_limit")
+draw_bar_figure("nolimit", "cop_bars")
+draw_bar_figure("nolimit", "cop_bars_hot_side", cascade_column="cop_hot",
+                cascade_label="Cascade hot loop only (hatched)")
+
+
+# =====================================================================
+# 6. CASCADE COMPRESSOR DISCHARGE: temperature and pressure, two figures
+#    solid/filled = hot loop compressor, dashed/open = R-744 compressor
+# =====================================================================
+
+def draw_cascade_discharge_figure(quantity, scale, y_label, out_name, legend_loc):
+    """quantity: "comp_out_T_C" (temperature) or "comp_out_P_kPa" (pressure)."""
+
+    fig, ax = plt.subplots(figsize=(7, 5.2))
+
+    for loop, line_style, fill in [("hot", "-", True), ("cold", "--", False)]:
+        for fluid in FLUIDS:
+            table = cascade_data[(fluid, "nolimit")]
+            T = table["ambient_C"]
+            y = table[loop + "_" + quantity] * scale
+            if fluid == "R134a":
+                ax.plot(T, y, line_style, color=COLORS[fluid], linewidth=1.8)
+            else:
+                face = COLORS[fluid] if fill else "none"
+                ax.plot(T, y, linestyle="none", marker=MARKERS[fluid],
+                        markersize=MARKER_SIZE[fluid], markerfacecolor=face,
+                        markeredgecolor=COLORS[fluid], markeredgewidth=1.4,
+                        alpha=MARKER_ALPHA[fluid])
+
+    ax.set_xlabel(r"$T_{\mathrm{amb}}\ (^\circ\mathrm{C})$")
+    ax.set_ylabel(y_label)
+    ax.grid(True, color="0.8", linewidth=0.6)
+    for side in ax.spines.values():
+        side.set_visible(True)
+        side.set_linewidth(1.0)
+
+    handles = [
+        Line2D([0], [0], color=COLORS["R134a"], linewidth=1.8, label=FLUID_LABEL["R134a"]),
+        Line2D([0], [0], linestyle="none", marker="o", markersize=MARKER_SIZE["R515B"],
+               color=COLORS["R515B"], alpha=MARKER_ALPHA["R515B"], label=FLUID_LABEL["R515B"]),
+        Line2D([0], [0], linestyle="none", marker="^", markersize=MARKER_SIZE["R1234yf"],
+               color=COLORS["R1234yf"], label=FLUID_LABEL["R1234yf"]),
+        Line2D([0], [0], color="0.3", linestyle="-", marker="o", markersize=5,
+               markerfacecolor="0.3", label="Solid, filled: hot loop"),
+        Line2D([0], [0], color="0.3", linestyle="--", marker="o", markersize=5,
+               markerfacecolor="none", label="Dashed, open: " + CO2_LABEL + " loop"),
+    ]
+    if legend_loc == "above":
+        # bigger fonts made the inside legend sit on the data, so put it above the axes
+        ax.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.5, 1.02), ncol=2,
+                  fontsize=LEGEND_FS, frameon=True, edgecolor="black")
+    else:
+        ax.legend(handles=handles, loc=legend_loc, fontsize=LEGEND_FS, frameon=True, edgecolor="black")
+
+    fig.tight_layout()
+    fig.savefig(out_name + ".png", dpi=200, bbox_inches="tight")
+    fig.savefig(out_name + ".pdf", bbox_inches="tight")
+    plt.close(fig)
+    print("saved", out_name + ".png and .pdf")
+
+
+draw_cascade_discharge_figure("comp_out_T_C", 1.0, r"Discharge temperature $(^\circ\mathrm{C})$",
+                              "cascade_discharge_temperature_vs_ambient", "above")
+draw_cascade_discharge_figure("comp_out_P_kPa", 1e-3, "Discharge pressure (MPa)",
+                              "cascade_discharge_pressure_vs_ambient", "above")

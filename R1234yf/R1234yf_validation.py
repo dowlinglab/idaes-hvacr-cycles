@@ -1010,6 +1010,6 @@ for s in s_targets:
 ax.set_yscale('log')
 ax.set_xlim(125000, 500000)
 ax.set_ylim(50000, 3600000)
-ax.set_xlabel('H (J/kg)')
-ax.set_ylabel('P (Pa)')
+ax.set_xlabel('Enthalpy (J/kg)')
+ax.set_ylabel('Pressure (Pa)')
 plt.savefig('dome.png', dpi=100)
