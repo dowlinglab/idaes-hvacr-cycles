@@ -1,0 +1,172 @@
+\documentclass{article}
+\usepackage{graphicx} % Required for inserting images
+\usepackage{amsmath}
+\usepackage{url}
+
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{siunitx}
+\newcommand{\tableeqnum}{%
+    \refstepcounter{equation}(\theequation)}
+\newcommand{\annualcost}
+{\text{ACC}}
+\newcommand{\ucrf}{\text{UCRF}}
+\newcommand{\capex}{\text{CAPEX}}
+\newcommand{\logb}{\text{log}_{10}}
+\title{Pseudo Codes Used as Inputs to the EARTH-DVCT Project Code Written by AI}
+\author{Shilpa Narasimhan}
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\section{CAPEX Computations}
+Annualized capital cost as in~\cite{capex_opex} is computed.
+
+\noindent \textbf{Annualized Capital Cost:} Capital cost computed by annualizing the total capital cost of the system using a uniform capital recovery factor~\cite{epa2018cost}:
+
+\begin{equation}
+    \annualcost = \ucrf \times \capex 
+\end{equation}
+The uniform capital recovery factor is computed as~\cite{short1995manual}:
+\begin{equation}
+    \ucrf = \frac{d(1+d)^n}{(1+d)^n -1}
+\end{equation}
+$d$ is the discount rate that represents the time value of money, $d = 10\%$~\cite{short1995economic}. $d$ is the rate of return required from an investment to justify spending money on it. $n$ is the lifetime of the refrigeration system chosen as $15~\text{years}$~\cite{epa2013lifetime}. 
+
+General purchased equipment correlation is 
+\begin{equation}
+\log (C_P^0) = K_1 + K_2 \logb(A) + K_3 [\logb(A)]^2
+\end{equation}
+$A$ is the effective equipment area (e.g., heat transfer area of heat exchangers) and all other coefficients can be obtained from Table A.1~\cite{turton2009design} (basis used for industrial heat exchangers, expressions for individual costing from~\cite{capex_opex}, while this study focuses on cascade heat exchangers, it mentions supermarket application potential). The evaporator is assumed to be a DX heat exchanger. Supermarket systems usually use fans to circulate air, therefore, the evaporator is assumed to be forced convection, air-cooled, finned tube exchanger. For condenser, the formulation comes from~\cite{capex_opex}, assuming air-cooled finned tube heat exchanger. Costing formula is chosen from~\cite{capex_opex}. The cascade heat exchanger costing formula also comes from~\cite{capex_opex} and corresponds to flat plate heat exchanger category in~\cite{capex_opex}
+\begin{table}[htbp]
+    \centering
+    \caption{Equations used to calculate the capital
+    cost of components
+    \cite{turton2009design,smith2005design,
+    capex_opex}.}
+    \label{tab:equipment_cost}
+    \renewcommand{\arraystretch}{1.8}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{clc}
+        \toprule
+        \textbf{Components} &
+        \multicolumn{1}{c}{\textbf{Cost Equations}} &
+        \textbf{Eq. \#} \\
+        \midrule
+
+        Evaporators/condenser &
+        $\log_{10}(C_{\mathrm{Cond/Evap}}^0)
+        = 4.0336 + 0.2341\log_{10}(A)
+        + 0.0497[\log_{10}(A)]^2$
+        & \tableeqnum \\
+
+        Cascade heat exchanger &
+        $\log_{10}(C_{\mathrm{Cas}}^0)
+        = 4.6656 - 0.1557\log_{10}(A)
+        + 0.1547[\log_{10}(A)]^2$
+        & \tableeqnum \\
+
+        Compressors &
+        $C_{\mathrm{Comp}} = 98{,}400
+        \times \left(
+        \dfrac{\dot{W}_{\mathrm{Comp}}}{250}
+        \right)^{0.46}$
+        & \tableeqnum \\
+
+        Expansion valves &
+        $C_{\mathrm{EV}} = 114 \times \dot{m}$
+        & \tableeqnum \\
+
+        Condenser fan &
+        $C_{\mathrm{Fan}} = 12{,}300
+        \times \left(
+        \dfrac{\dot{W}_{\mathrm{Fan}}}{50}
+        \right)^{0.76}$
+        & \tableeqnum \\
+
+        \bottomrule
+    \end{tabular}%
+    }
+\end{table}
+
+Heat transfer coefficients are assumed to be true as given in~\cite{capex_opex}.
+\begin{table}[htbp]
+    \centering
+    \caption{Assumed overall heat transfer coefficients
+    of the heat exchangers \cite{capex_opex}.}
+    \label{tab:U_values}
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{lc}
+        \toprule
+        \textbf{Components} &
+        $\boldsymbol{U}$ \textbf{(W/m$^2$K)} \\
+        \midrule
+        HT evaporator         & 300  \\
+        LT evaporator         & 300  \\
+        Condenser             & 300  \\
+        Cascade heat exchanger & 2500 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Heat exchanger computations use LMTD method as laid out in~\cite{capex_opex}:
+\begin{equation}
+    A = \frac{\dot{Q}}{U \Delta T_{LMTD}}
+\end{equation}
+$T_{LMTD} = \frac{\Delta T_1 - \Delta T_2}{\text{ln}(\frac{\Delta T_1}{\Delta T_2})}$ is the logarithmic mean temperature difference. All flows are assumed to be counter current. Per~\cite{capex_opex}, a $5~\si{\kelvin}$ temperature difference is assumed on the air-side inflow and outflow for the condenser and the evaporator. The condenser fan power is computed from Eq.~24~\cite{capex_opex}:
+\begin{equation}
+    \dot{W} = 0.027(\dot{Q}_{LT,evap} + \dot{Q}_{HT,evap} + \dot{Q}_{Cond})
+\end{equation}
+Total CAPEX is computed as~\cite{capex_opex}:
+\begin{equation}
+    \capex = DC + IDC + OC
+\end{equation}
+The direct cost ($DC$) is computed as the sum of onsite cost and the offsite cost~\cite{rashidi2018novel}. Onsite cost ($C_{ONSC}$) is the sum of the equipment cost ($C_{eq}$, sum of all equipment costs laid out in previous sections 
+), pipe cost ($C_{pipe} = 0.05 C_{eq}$), and the electrical equipment cost ($C_{EC} = 0.3 (C_{eq} + C_{pipe})$). The offsite costs  ($C_{OFSC}$) are computed as the sum of civil and structural engineering costs ($C_{cs} = 0.2 C_{ONSC}$), service facilities ($C_{ser} = 0.25 C_{ONSC}$), and contingencies ($C_{con} = 0.15 C_{ONSC}$). The indirect costs encompass engineering and supervision ($C_{eng} = 0.15 DC$), construction and contractor profit ($C_{cont} = 0.15 DC$), and contingencies ($C_{icon} = 0.2 DC$) all computed as a fraction of the direct cost. The other costs are a sum of the startup costs ($C_{startup} = 0.06(DC + IDC)$) and working capital ($C_{wc} = 0.05(DC + IDC)$).
+\newpage
+\section{OPEX Computations}
+
+Since the application is supermarket application, it is assumed to be in operation all hours of the day and all days of the year, therefore, the total operating hours $H = 24\times 365 =8760$.
+
+\subsection{Steps for computing ACC for single stage}
+Do this for R-134a and R-515b
+\begin{enumerate}
+    \item Select refrigerant (A1)
+    \item Ambient temperature = $20~\si{\kelvin}$
+    \item Obtain evaporator cooling capacity ($\dot{Q}_{evap}$), condenser capacity ($\dot{Q}_{cond}$), refrigerant inlet and outlet temperatures for all heat exchangers, compressor work done $\dot{W}_{comp}$ , refrigerant mass flow rate.
+    \item Compute the total equipment cost for 
+    \begin{itemize}
+        \item One compressor (HT)
+        \item One evaporator (HT)
+        \item One condenser (HT)
+        \item One fan
+        \item One valve
+    \end{itemize}
+    \item Compute CAPEX as laid out in the above section
+    \item Report annual capital cost based on the computed CAPEX
+\end{enumerate}
+
+\subsection{Steps for computing ACC for cascade}
+Do this for R-134a and R-515b
+\begin{enumerate}
+    \item Select refrigerant (A1)
+    \item Ambient temperature = $20~\si{\kelvin}$
+    \item Obtain evaporator ( LT) cooling capacity ($\dot{Q}_{evap}$), condenser capacity (HT)($\dot{Q}_{cond}$), cascade heat exchange rate ($\dot{Q}_{casc}$), refrigerant inlet and outlet temperatures for all heat exchangers, compressor work done $\dot{W}_{comp}$ (LT and HT), refrigerant mass flow rate.
+    \i0tem Compute the total equipment cost for 
+    \begin{itemize}
+        \item Two compressors (HT and LT)
+        \item One evaporator (LT)
+        \item One condenser (HT)
+        \item One fan
+        \item Two valves
+    \end{itemize}
+    \item Compute CAPEX as laid out in the above section
+    \item Report annual capital cost based on the computed CAPEX
+\end{enumerate}
+
+\bibliographystyle{IEEEtran}
+\bibliography{ref}
+\end{document}
