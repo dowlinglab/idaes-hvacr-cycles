@@ -1,0 +1,2 @@
+fluid,T_evap_C,T_cond_C,A_term,A_cop,A_closure,B_term,B_cop,B_closure
+R32,-29.0,34.0,optimal,2.3279459007893406,5.820766091346741e-11,maxIterations,,

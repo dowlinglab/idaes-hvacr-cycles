@@ -1,0 +1,27 @@
+{
+ "_source": "NIST Chemistry WebBook, Fluid Properties page (fluid.cgi), Auxiliary Data block. Scraped 2026-11-29. URL pattern: https://webbook.nist.gov/cgi/fluid.cgi?ID=C<CAS without hyphens>&Action=Load&Type=SatP&TUnit=K&PUnit=bar&DUnit=mol%2Fl&HUnit=kJ%2Fmol&WUnit=m%2Fs&VisUnit=uPa*s&STUnit=N%2Fm&RefState=DEF",
+ "_note": "21 of 29 queried fluids have a WebBook fluid page. The eight without one are the HFOs and R13I1, too new to be listed. The four blends have no CAS so cannot be queried. Tc in K, Pc in bar, Dc in mol/l, nbp in K.",
+ "_discrepancies": "R13 and R114 differ from CoolProp by 2.4-2.8 % in Pc because the two sources use different equations of state. Both are also the fluids where derived and looked-up omega disagree most. Flagged in BREADCRUMB_09-28.md, 2026-11-29.",
+
+ "R11":    {"Tc": 471.110, "Pc": 44.07638, "Dc": 4.032963, "omega": 0.18875, "nbp": 296.858, "eos": "Jacobsen, Penoncello & Lemmon, Fluid Phase Equilib. 80, 45-56 (1992)"},
+ "R12":    {"Tc": 385.120, "Pc": 41.361,   "Dc": 4.672781, "omega": 0.17948, "nbp": 243.398, "eos": "Marx, Pruss & Wagner (1992)"},
+ "R13":    {"Tc": 302.000, "Pc": 38.790,   "Dc": 5.580,    "omega": 0.17230, "nbp": 191.670, "eos": "Magee, Outcalt & Ely (2000)"},
+ "R14":    {"Tc": 227.510, "Pc": 37.500,   "Dc": 7.109419, "omega": 0.17850, "nbp": 145.100, "eos": "Platzer, Polt & Maurer, Springer-Verlag (1990)"},
+ "R22":    {"Tc": 369.295, "Pc": 49.900,   "Dc": 6.05822,  "omega": 0.22082, "nbp": 232.340, "eos": "Kamei, Beyerlein & Jacobsen, Int. J. Thermophys. 16 (1995)"},
+ "R23":    {"Tc": 299.293, "Pc": 48.320,   "Dc": 7.520,    "omega": 0.26300, "nbp": 191.132, "eos": "Penoncello, Lemmon, Jacobsen & Shan, JPCRD 32(4) 1473-1499 (2003)"},
+ "R32":    {"Tc": 351.255, "Pc": 57.820,   "Dc": 8.150085, "omega": 0.27690, "nbp": 221.499, "eos": "Tillner-Roth & Yokozeki, JPCRD 26(6) 1273-1328 (1997)"},
+ "R113":   {"Tc": 487.210, "Pc": 33.922,   "Dc": 2.98866,  "omega": 0.25253, "nbp": 320.735, "eos": "Marx, Pruss & Wagner (1992)"},
+ "R114":   {"Tc": 418.830, "Pc": 32.570,   "Dc": 3.39320,  "omega": 0.25230, "nbp": 276.741, "eos": "Platzer, Polt & Maurer, Springer-Verlag (1990)"},
+ "R115":   {"Tc": 353.100, "Pc": 31.290,   "Dc": 3.980,    "omega": 0.24800, "nbp": 233.932, "eos": "Lemmon & Span, J. Chem. Eng. Data 60(12) 3745-3758 (2015)"},
+ "R116":   {"Tc": 293.030, "Pc": 30.480,   "Dc": 4.444,    "omega": 0.25660, "nbp": 195.060, "eos": "Lemmon & Span, J. Chem. Eng. Data 51(3) 785-850 (2006)"},
+ "R124":   {"Tc": 395.425, "Pc": 36.24295, "Dc": 4.103316, "omega": 0.28810, "nbp": 261.187, "eos": "de Vries, Tillner-Roth & Baehr, 19th Int. Congress of Refrigeration (1995)"},
+ "R125":   {"Tc": 339.173, "Pc": 36.177,   "Dc": 4.779,    "omega": 0.30520, "nbp": 225.060, "eos": "Lemmon & Jacobsen, JPCRD (2005)"},
+ "R134a":  {"Tc": 374.210, "Pc": 40.5928,  "Dc": 5.017053, "omega": 0.32684, "nbp": 247.076, "eos": "Tillner-Roth & Baehr, JPCRD 23, 657 (1994)"},
+ "R142b":  {"Tc": 410.260, "Pc": 40.550,   "Dc": 4.438,    "omega": 0.23210, "nbp": 264.030, "eos": "Lemmon & Span, J. Chem. Eng. Data 51(3) 785-850 (2006)"},
+ "R143a":  {"Tc": 345.857, "Pc": 37.610,   "Dc": 5.12845,  "omega": 0.26150, "nbp": 225.909, "eos": "Lemmon & Jacobsen, JPCRD (2000)"},
+ "R152a":  {"Tc": 386.411, "Pc": 45.1675,  "Dc": 5.57145,  "omega": 0.27521, "nbp": 249.127, "eos": "Outcalt & McLinden, JPCRD (1996)"},
+ "R218":   {"Tc": 345.020, "Pc": 26.400,   "Dc": 3.340,    "omega": 0.31720, "nbp": 236.360, "eos": "Lemmon & Span, J. Chem. Eng. Data 51(3) 785-850 (2006)"},
+ "R227ea": {"Tc": 374.900, "Pc": 29.250,   "Dc": 3.495,    "omega": 0.35700, "nbp": 256.810, "eos": "Lemmon & Span, J. Chem. Eng. Data 60(12) 3745-3758 (2015)"},
+ "R236fa": {"Tc": 398.070, "Pc": 32.000,   "Dc": 3.626,    "omega": 0.37700, "nbp": 271.660, "eos": "Pan, Rui, Zhao & Qiu, Fluid Phase Equilib. 321, 10 (2012)"},
+ "RC318":  {"Tc": 388.380, "Pc": 27.775,   "Dc": 3.09938,  "omega": 0.35530, "nbp": 267.175, "eos": "Platzer, Polt & Maurer, Springer-Verlag (1990)"}
+}

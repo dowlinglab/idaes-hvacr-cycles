@@ -1,0 +1,16 @@
+{
+ "_source": "NIST Chemistry WebBook, Gas Phase Heat Capacity (Shomate Equation), gas phase. Read from each species page 2026-12-02 and transcribed by hand from the rendered table. URL pattern https://webbook.nist.gov/cgi/cbook.cgi?ID=C<CAS without hyphens>&Units=SI&Mask=1",
+ "_form": "Cp0 = A + B*t + C*t^2 + D*t^3 + E/t^2 with t = T[K]/1000, Cp0 in J/mol/K",
+ "_reference": "Chase, M.W., Jr., NIST-JANAF Thermochemical Tables, Fourth Edition, J. Phys. Chem. Ref. Data, Monograph 9, 1998, 1-1951.",
+ "_note": "Only the FIRST temperature range is recorded for each fluid; every page also carries a second, higher range that no duty reaches. F, G and H are the enthalpy and entropy offsets and are not used -- IDAES takes F/G/H as zero, see props.make_config.",
+
+ "R11":   {"T_lo": 298.0, "T_hi": 600.0,  "A": 34.06650,  "B": 230.4309, "C": -289.4558, "D": 135.5248, "E": -0.232263, "cas": "75-69-4"},
+ "R12":   {"T_lo": 298.0, "T_hi": 1100.0, "A": 48.01014,  "B": 139.1808, "C": -124.3326, "D": 39.75147, "E": -0.633834, "cas": "75-71-8"},
+ "R13":   {"T_lo": 298.0, "T_hi": 600.0,  "A": 10.77116,  "B": 266.0384, "C": -298.3581, "D": 126.6547, "E": -0.003404, "cas": "75-72-9"},
+ "R13I1": {"T_lo": 298.0, "T_hi": 1200.0, "A": 44.50353,  "B": 138.4527, "C": -115.8533, "D": 34.58407, "E": -0.488716, "cas": "2314-97-8"},
+ "R14":   {"T_lo": 298.0, "T_hi": 1000.0, "A": 15.96778,  "B": 210.3318, "C": -189.4657, "D": 62.20227, "E": -0.217317, "cas": "75-73-0"},
+ "R22":   {"T_lo": 298.0, "T_hi": 1200.0, "A": 25.33466,  "B": 150.9600, "C": -116.1432, "D": 33.38334, "E": -0.339043, "cas": "75-45-6"},
+ "R23":   {"T_lo": 298.0, "T_hi": 1200.0, "A": 6.463694,  "B": 185.4332, "C": -140.8870, "D": 39.84921, "E": 0.064514,  "cas": "75-46-7"},
+ "R32":   {"T_lo": 298.0, "T_hi": 1200.0, "A": -6.098682, "B": 179.2200, "C": -122.3682, "D": 32.30207, "E": 0.491361,  "cas": "75-10-5"},
+ "R116":  {"T_lo": 298.0, "T_hi": 1400.0, "A": 69.74728,  "B": 225.3599, "C": -174.1628, "D": 47.14657, "E": -1.455677, "cas": "76-16-4"}
+}

@@ -270,6 +270,32 @@ METHODS_RAW = {
              "psat_mmHg": 3296.24475319,
              "A": 60.674957, "B": 108.7004, "C": -53.91022, "D": 357.4103, "E": 0.02930463,
              "F": 0.0, "G": 0.0},
+
+    # ---- 10/26/2026 delivery ("spgp .xlsx", sheet r32, red band D50) ------
+    # Two columns, first-principle only:
+    #   E51:E61  "fp direct prediction"      -> fp_direct_1026
+    #   F51:F61  "fp after reconciliation"   -> fp_recon_1026
+    # Shomate A-E converted from the sheet's raw a-e by the usual
+    # A=a, B=b*1e3, C=c*1e6, D=d*1e9, E=e*1e-6, taken at the sheet's full
+    # stored precision (the displayed values are rounded).
+    #
+    # OMEGA IS SUPPLIED, NOT DERIVED. The sheet carries an explicit "omega"
+    # row for this delivery (E53 0.156, F53 0.145) and its own note says
+    # "pvap direct prediction is disabled" -- fp_direct has no pvap at all.
+    # So both rows use the supplied omega. This differs from the 09/19 and
+    # 09/25 rows, which had no omega row and derive it from pvap at Tr=0.7.
+    # DISCREPANCY TO RAISE: for fp_recon the sheet gives BOTH omega 0.145
+    # and pvap 2756.577 mmHg, but omega_from_psat(58.58 bar, 2756.577) is
+    # 0.2024, not 0.145. The supplied value is used here; swapping to the
+    # derived one is a one-line change ("omega" -> "psat_mmHg").
+    "fp_direct_1026": {"Pc": 52.068e5, "Tc": 414.105, "omega": 0.156,
+             "A": 21.8159, "B": 143.737, "C": -36.0158, "D": -16.181,
+             "E": 0.000856934,
+             "F": 0.0, "G": 0.0},
+    "fp_recon_1026": {"Pc": 58.58e5, "Tc": 337.183, "omega": 0.145,
+             "A": 28.6309, "B": 81.5197, "C": 184.823, "D": -278.123,
+             "E": -0.00556505,
+             "F": 0.0, "G": 0.0},
 }
 
 METHODS = {}

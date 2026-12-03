@@ -259,6 +259,43 @@ METHODS_RAW = {
            "A": -25.715129, "B": 424.511818, "C": -116.375285,
            "D": -256.761855, "E": 0.895699,
            "F": 0.0, "G": 0.0},
+
+    # ---------------------------------------------------------------------
+    # 10/26/2026 delivery ("spgp .xlsx", sheet r1234zeZ, red band A1).
+    # The FIRST parameter sets the Colon group has delivered for this fluid
+    # -- open item 3 in R1234zeZ_STATUS_2026-10-08.md. Two columns, both
+    # first-principle:
+    #       B3:B11  "fp direct prediction"        -> fp_direct_1026
+    #       C3:C11  "fp thermo reconciliation"    -> fp_recon_1026
+    #
+    # Shomate A-E converted from the sheet's raw Cp A-E (a polynomial in T,
+    # in kelvin) by the usual A=a, B=b*1e3, C=c*1e6, D=d*1e9, E=e*1e-6,
+    # read at the sheet's full stored precision -- the displayed values are
+    # rounded and must not be transcribed from the screen.
+    #
+    # OMEGA IS SUPPLIED, NOT DERIVED, for both rows. The sheet carries an
+    # explicit "omega" row (B5 0.309, C5 0.288) and its own note says
+    # "pvap direct prediction is disabled" -- fp_direct has no pvap at all.
+    # This matches how the REFPROP "PR" row above already works and needs
+    # no change to the METHODS loop: a row that has "omega" keeps it, only
+    # a row with "psat_mmHg" gets omega derived.
+    #
+    # DISCREPANCY TO RAISE, same as the R-32 sheet: for fp_recon the sheet
+    # gives BOTH omega 0.288 and pvap 1047.986 mmHg, but
+    # omega_from_psat(43.247 bar, 1047.986) is 0.4909, not 0.288. The
+    # supplied value is used here. For reference the three independent
+    # derivations for this fluid all sit near 0.326 (REFPROP 0.32684,
+    # Fedele Wagner fit 0.3257, Pitzer from the experimental table
+    # 0.325795), so 0.288 is low and 0.4909 is high against all three.
+    # ---------------------------------------------------------------------
+    "fp_direct_1026": {"Pc": 43.154e5, "Tc": 439.201, "omega": 0.309,
+           "A": 43.5468, "B": 155.959, "C": -29.2328, "D": -18.496,
+           "E": 0.000571234,
+           "F": 0.0, "G": 0.0},
+    "fp_recon_1026": {"Pc": 43.247e5, "Tc": 436.88, "omega": 0.288,
+           "A": 49.8603, "B": 108.605, "C": 112.465, "D": -156.951,
+           "E": -0.00446415,
+           "F": 0.0, "G": 0.0},
 }
 
 METHODS = {}

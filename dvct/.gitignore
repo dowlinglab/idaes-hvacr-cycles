@@ -1,0 +1,6 @@
+outputs/
+*.png
+*.pdf
+*.xlsx
+__pycache__/
+*.pyc
